@@ -28,7 +28,18 @@ def split_data(df, target_col="churned", test_size=0.2, random_state=42):
         Tuple of (X_train, X_test, y_train, y_test).
     """
     # TODO: Separate features (X) and target (y), then split with stratification
-    pass
+    X = df.drop(columns=[target_col])
+    y = df[target_col]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,
+        y,
+        test_size=test_size,
+        random_state=random_state,
+        stratify=y
+    )
+
+    return X_train, X_test, y_train, y_test
 
 
 def compute_classification_metrics(y_true, y_pred):
@@ -43,7 +54,14 @@ def compute_classification_metrics(y_true, y_pred):
         Values are floats.
     """
     # TODO: Compute all four metrics using scikit-learn functions
-    pass
+    metrics = {
+        "accuracy": accuracy_score(y_true, y_pred),
+        "precision": precision_score(y_true, y_pred),
+        "recall": recall_score(y_true, y_pred),
+        "f1": f1_score(y_true, y_pred)
+    }
+
+    return metrics
 
 
 def run_cross_validation(X_train, y_train, n_folds=5, random_state=42):
@@ -60,7 +78,33 @@ def run_cross_validation(X_train, y_train, n_folds=5, random_state=42):
         'mean' (float), 'std' (float).
     """
     # TODO: Create a LogisticRegression model and run cross_val_score
-    pass
+    model = LogisticRegression(
+        random_state=random_state,
+        max_iter=1000,
+        class_weight="balanced"
+    )
+
+    cv = StratifiedKFold(
+        n_splits=n_folds,
+        shuffle=True,
+        random_state=random_state
+    )
+
+    scores = cross_val_score(
+        model,
+        X_train,
+        y_train,
+        cv=cv,
+        scoring="accuracy"
+    )
+
+    results = {
+        "scores": scores,
+        "mean": scores.mean(),
+        "std": scores.std()
+    }
+
+    return results
 
 
 if __name__ == "__main__":
